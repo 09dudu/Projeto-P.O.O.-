@@ -1,0 +1,127 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
+public class Exercicio02 {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        System.out.print("Digite um número para ler a tabuada: ");
+        int num = input.nextInt();
+
+        String nomeArquivo = "tabuada_" + num + ".txt";
+        File arquivo = new File(nomeArquivo);
+
+        if (!arquivo.exists()) {
+            System.out.println("O arquivo '" + nomeArquivo + "' não existe.");
+            input.close();
+            return;
+        }
+
+        System.out.println("\nConteúdo do arquivo:");
+        System.out.println("--------------------------");
+
+        try {
+            Scanner reader = new Scanner(arquivo);
+
+            while (reader.hasNextLine()) {
+                System.out.println(reader.nextLine());
+            }
+
+            reader.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Erro ao ler o arquivo.");
+        }
+
+        input.close();
+    }
+}
+
+public class Contatinho {
+    private String nome;
+    private String email;
+    private String telefone;
+    private String categoria;
+
+    public Contatinho(String nome, String email, String telefone, String categoria) {
+        this.nome = nome;
+        this.email = email;
+        this.telefone = telefone;
+        this.categoria = categoria;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    @Override
+    public String toString() {
+        return nome + "#" + email + "#" + telefone + "#" + categoria;
+    }
+}
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+public class Agenda {
+
+    private List<Contatinho> lista = new ArrayList<>();
+
+    public void addContatinho(Contatinho c) {
+        lista.add(c);
+    }
+
+    public void ordenarLista() {
+        Collections.sort(lista, Comparator.comparing(Contatinho::getNome));
+    }
+
+    public void salvarLista() {
+        try {
+            ordenarLista(); // deixa garantido que salva ordenado
+            FileWriter writer = new FileWriter("contatinhos.txt");
+
+            for (Contatinho c : lista) {
+                writer.write(c.toString() + "\n");
+            }
+
+            writer.close();
+            System.out.println("Arquivo contatinhos.txt salvo com sucesso!");
+
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar o arquivo.");
+        }
+    }
+}
+
+public Contatinho buscarContatinho(String nomeProcurado) {
+
+    try {
+        Scanner reader = new Scanner(new java.io.File("contatinhos.txt"));
+
+        while (reader.hasNextLine()) {
+            String linha = reader.nextLine();
+            String[] partes = linha.split("#");
+
+            String nome = partes[0];
+            String email = partes[1];
+            String telefone = partes[2];
+            String categoria = partes[3];
+
+            if (nome.equalsIgnoreCase(nomeProcurado)) {
+                reader.close();
+                return new Contatinho(nome, email, telefone, categoria);
+            }
+        }
+
+        reader.close();
+
+    } catch (Exception e) {
+        System.out.println("Erro ao ler o arquivo.");
+    }
+
+    return null; // se não encontrar
+}
